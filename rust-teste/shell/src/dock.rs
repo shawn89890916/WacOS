@@ -1926,6 +1926,10 @@ fn paint_v() {
         }
         return;
     }
+    // Outros painéis também atualizam a lista de apps sem chamar dock::update().
+    if st.prev_apps.iter().map(|(id, _)| id).ne(apps::list().iter().map(|app| &app.id)) {
+        build_items();
+    }
     layout();
     let k = sc();
     let strip = strip();
@@ -3460,14 +3464,15 @@ fn badges_changed_v() {
     }
 }
 pub fn icons_changed() {
-    each(icons_changed_v); // PR #355: em todos os Docks
+    invalidate_icon_cache();
+    paint();
 }
-fn icons_changed_v() {
-    d().bmps.clear();
-    d().custom_icon.clear();
-    if !d().icons.0.is_null() {
-        paint();
-    }
+pub fn invalidate_icon_cache() {
+    each(|| {
+        let st = d();
+        st.bmps.clear();
+        st.custom_icon.clear();
+    });
 }
 pub fn reload_settings() {
     each(reload_settings_v); // PR #355: em todos os Docks

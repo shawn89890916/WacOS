@@ -806,7 +806,8 @@ pub fn refresh() -> bool {
         save();
     }
     if chrome_mudou {
-        crate::dock::icons_changed();
+        // Os itens do Dock ainda apontam para a lista anterior. O Dock redesenha depois de atualizar o layout.
+        crate::dock::invalidate_icon_cache();
     }
     chrome_mudou || before != assinatura()
 }
